@@ -15,17 +15,23 @@ public class ViewPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case 0:
-                return new OrderPageFragment();
+                return MenuFragment.newInstance("鍋燒");
             case 1:
-                return new ShoppingCarFragment();
+                return MenuFragment.newInstance("飯食");
+            case 2:
+                return MenuFragment.newInstance("炸物飯盒");
+            case 3:
+                return MenuFragment.newInstance("炸物");
+            case 4:
+                return MenuFragment.newInstance("水煮餐");
             default:
-                return new OrderPageFragment();
+                return MenuFragment.newInstance("鍋燒");
         }
     }
 
     @Override
     public int getItemCount() {
-        return 2;
+        return 5;
     }
 }
 

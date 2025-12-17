@@ -17,10 +17,6 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
     private static final int DATABASE_VERSION = 1;
 
     private static final String TABLE_MENU = "menu";
-    private static final String food_id = "id";
-    private static final String food_name = "name";
-    private static final String food_price = "price";
-    private static final String food_img = "imageRes";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -28,12 +24,13 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String createTable = "CREATE TABLE " + TABLE_MENU + " (" +
-                food_id + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                food_name + " TEXT, " +
-                food_price + " INTEGER, " +
-                food_img + " TEXT)";
-        db.execSQL(createTable);
+        String createMenu = "CREATE TABLE " + TABLE_MENU + " (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "name TEXT," +
+                "price INTEGER," +
+                "imageRes TEXT," +
+                "category TEXT)";
+        db.execSQL(createMenu);
     }
 
     @Override
@@ -42,14 +39,13 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    // 匯入 CSV（只匯入一次）
     public void importMenuFromCSV(Context context) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_MENU, null);
         cursor.moveToFirst();
         int count = cursor.getInt(0);
         cursor.close();
-        if (count > 0) return; // 已經有資料，不重複匯入
+        if (count > 0) return; // 已有資料就跳過
 
         try {
             InputStream is = context.getAssets().open("menu.csv");
@@ -64,11 +60,13 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
                 String name = parts[0];
                 int price = Integer.parseInt(parts[1]);
                 String imageName = parts[2];
+                String category = parts[3];
 
                 ContentValues values = new ContentValues();
-                values.put(food_name, name);
-                values.put(food_price, price);
-                values.put(food_img, imageName);
+                values.put("name", name);
+                values.put("price", price);
+                values.put("imageRes", imageName);
+                values.put("category", category);
                 wdb.insert(TABLE_MENU, null, values);
             }
             reader.close();
@@ -78,22 +76,28 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
         }
     }
 
-    // 讀取所有餐點
-    public List<FoodItem> getAllFoodItems(Context context) {
+    public List<FoodItem> getFoodItemsByCategory(Context context, String category) {
         List<FoodItem> foodList = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_MENU, null);
+
+        Cursor cursor = db.rawQuery(
+                "SELECT * FROM " + TABLE_MENU + " WHERE category = ?",
+                new String[]{category}
+        );
 
         if (cursor.moveToFirst()) {
             do {
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(food_name));
-                int price = cursor.getInt(cursor.getColumnIndexOrThrow(food_price));
-                String imageName = cursor.getString(cursor.getColumnIndexOrThrow(food_img));
-                int imageResId = context.getResources().getIdentifier(imageName, "mipmap", context.getPackageName());
+                String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
+                int price = cursor.getInt(cursor.getColumnIndexOrThrow("price"));
+                String imageName = cursor.getString(cursor.getColumnIndexOrThrow("imageRes"));
+                int imageResId = context.getResources()
+                        .getIdentifier(imageName, "mipmap", context.getPackageName());
+
                 foodList.add(new FoodItem(name, price, imageResId));
             } while (cursor.moveToNext());
         }
         cursor.close();
         return foodList;
     }
+
 }
