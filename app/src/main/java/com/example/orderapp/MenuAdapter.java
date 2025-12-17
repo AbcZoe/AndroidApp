@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -16,9 +17,11 @@ import java.util.List;
 public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder> {
 
     private List<FoodItem> foodList;
+    private List<FoodItem> shoppingCart;
 
-    public MenuAdapter(List<FoodItem> foodList) {
+    public MenuAdapter(List<FoodItem> foodList, List<FoodItem> shoppingCart) {
         this.foodList = foodList;
+        this.shoppingCart = shoppingCart;
     }
 
     @NonNull
@@ -37,19 +40,48 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder
         holder.foodPrice.setText(item.price + "元");
         holder.foodImage.setImageResource(item.imageResId);
         holder.foodCount.setText(String.valueOf(item.count));
-        holder.foodCheck.setChecked(item.selected);
 
-        holder.foodCheck.setOnCheckedChangeListener((buttonView, isChecked) -> item.selected = isChecked);
+        holder.foodCheck.setOnCheckedChangeListener(null);
+        holder.foodCheck.setChecked(item.selected);
+        holder.foodCheck.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            item.selected = isChecked;
+            // 如果取消勾選，從購物車移除
+            if (!isChecked) {
+                shoppingCart.removeIf(cartItem -> cartItem.food_id == item.food_id);
+            } else if (item.count > 0 && !shoppingCart.contains(item)) {
+                shoppingCart.add(item);
+            }
+        });
 
         holder.btnAdd.setOnClickListener(v -> {
             item.count++;
             holder.foodCount.setText(String.valueOf(item.count));
+            if (item.count > 0 && item.selected) {
+                // 檢查購物車是否已有這個餐點
+                boolean exists = false;
+                for (FoodItem cartItem : shoppingCart) {
+                    if (cartItem.food_id == item.food_id) {
+                        cartItem.count = item.count; // 更新數量
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) {
+                    shoppingCart.add(item); // 新增餐點
+                }
+
+            }
+
         });
 
         holder.btnLess.setOnClickListener(v -> {
             if (item.count > 0) {
                 item.count--;
                 holder.foodCount.setText(String.valueOf(item.count));
+
+                if (item.count == 0 || !item.selected) {
+                    shoppingCart.removeIf(cartItem -> cartItem.food_id == item.food_id);
+                }
             }
         });
     }

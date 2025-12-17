@@ -1,6 +1,5 @@
 package com.example.orderapp;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -10,12 +9,18 @@ import android.view.View;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainActivity extends AppCompatActivity {
+
+    private List<FoodItem> shoppingCart = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
 
         this.deleteDatabase("CatGo.db");
         DatabaseHelper dbHelper = new DatabaseHelper(this);
@@ -24,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
         TabLayout tabLayout = findViewById(R.id.tabLayout);
         ViewPager2 viewPager = findViewById(R.id.viewPager);
         viewPager.setAdapter(new ViewPagerAdapter(this));
+        viewPager.setOffscreenPageLimit(5);
 
         new TabLayoutMediator(tabLayout, viewPager,
                 (tab, position) -> {
@@ -39,12 +45,76 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    public List<FoodItem> getShoppingCart() {
+        return shoppingCart;
+    }
+
     public void btn_shoppingCar(View view){
+        if (shoppingCart.isEmpty()) {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("購物車")
+                    .setMessage("購物車是空的")
+                    .setPositiveButton("確定", null)
+                    .show();
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        int total = 0;
+        for (FoodItem item : shoppingCart) {
+            sb.append(" 編號: ")
+                    .append(item.food_id)
+                    .append("  ")
+                    .append(item.name)
+                    .append(" ( ")
+                    .append(item.price)
+                    .append(" ) ")
+                    .append(" x ")
+                    .append(item.count)
+                    .append(" = ")
+                    .append(item.price * item.count)
+                    .append(" 元\n");
+            total += item.price * item.count;
+        }
+
+        sb.append("\n總金額: ").append(total).append(" 元");
+
+        final int totalAmount = total;
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("購物車")
-                .setMessage("按鈕已點擊！")
-                .setPositiveButton("確定", null)
+                .setMessage(sb.toString())
+                .setPositiveButton("送出", (dialog, which) -> {
+
+                    DatabaseHelper db = new DatabaseHelper(this);
+                    String date = getCurrentDateTime();
+
+                    long orderId = db.insertOrder(date, totalAmount);
+
+                    for (FoodItem item : shoppingCart) {
+                        db.insertOrderItem(orderId, item, date);
+                    }
+
+                    shoppingCart.clear();
+
+                    new androidx.appcompat.app.AlertDialog.Builder(this)
+                            .setTitle("訂單完成")
+                            .setMessage(
+                                    "訂單編號：" + orderId +
+                                            "\n日期：" + date +
+                                            "\n\n總金額：" + totalAmount + " 元"
+                            )
+                            .setPositiveButton("確定", null)
+                            .show();
+
+                })
+                .setNegativeButton("取消",null)
                 .show();
     };
+
+    private String getCurrentDateTime() {
+        java.text.SimpleDateFormat sdf =
+                new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.getDefault());
+        return sdf.format(new java.util.Date());
+    }
 
 }

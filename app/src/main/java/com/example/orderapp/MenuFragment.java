@@ -46,8 +46,11 @@ public class MenuFragment extends Fragment {
 
         DatabaseHelper dbHelper = new DatabaseHelper(getContext());
 
+        MainActivity activity = (MainActivity) getActivity();
+        List<FoodItem> shoppingCart = activity.getShoppingCart();
         List<FoodItem> foodList = dbHelper.getFoodItemsByCategory(getContext(), category);
-        MenuAdapter adapter = new MenuAdapter(foodList);
+        MenuAdapter adapter = new MenuAdapter(foodList, shoppingCart);
+
         recyclerView.setAdapter(adapter);
 
         return view;

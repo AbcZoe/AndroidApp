@@ -17,6 +17,8 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
     private static final int DATABASE_VERSION = 1;
 
     private static final String TABLE_MENU = "menu";
+    private static final String TABLE_Orders = "orders";
+    private static final String TABLE_OrderItem = "orderitem";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -31,13 +33,32 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
                 "imageRes TEXT," +
                 "category TEXT)";
         db.execSQL(createMenu);
+
+        String createOrders = "CREATE TABLE orders (" +
+                "order_id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "order_date TEXT," +
+                "total_price INTEGER)";
+        db.execSQL(createOrders);
+
+        String createOrderItem = "CREATE TABLE orderitem (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "order_id INTEGER," +
+                "food_id INTEGER," +
+                "food_name TEXT," +
+                "price INTEGER," +
+                "count INTEGER," +
+                "order_date TEXT)";
+        db.execSQL(createOrderItem);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_MENU);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_Orders);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_OrderItem);
         onCreate(db);
     }
+
 
     public void importMenuFromCSV(Context context) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -87,17 +108,42 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
 
         if (cursor.moveToFirst()) {
             do {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
                 String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
                 int price = cursor.getInt(cursor.getColumnIndexOrThrow("price"));
                 String imageName = cursor.getString(cursor.getColumnIndexOrThrow("imageRes"));
                 int imageResId = context.getResources()
                         .getIdentifier(imageName, "mipmap", context.getPackageName());
-
-                foodList.add(new FoodItem(name, price, imageResId));
+                foodList.add(new FoodItem(id, name, price, imageResId));
             } while (cursor.moveToNext());
         }
         cursor.close();
         return foodList;
     }
+
+    public long insertOrder(String date, int totalPrice) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("order_date", date);
+        values.put("total_price", totalPrice);
+
+        return db.insert(TABLE_Orders, null, values);
+    }
+
+    public void insertOrderItem(long orderId, FoodItem item, String date) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("order_id", orderId);
+        values.put("food_id", item.food_id);
+        values.put("food_name", item.name);
+        values.put("price", item.price * item.count);
+        values.put("count", item.count);
+        values.put("order_date", date);
+
+        db.insert(TABLE_OrderItem, null, values);
+    }
+
 
 }
