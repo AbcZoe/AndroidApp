@@ -5,6 +5,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -15,14 +16,15 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     private List<FoodItem> shoppingCart = new ArrayList<>();
+    private String username;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        username = getIntent().getStringExtra("username");
 
-        this.deleteDatabase("CatGo.db");
         DatabaseHelper dbHelper = new DatabaseHelper(this);
         dbHelper.importMenuFromCSV(this);
 
@@ -88,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
                     DatabaseHelper db = new DatabaseHelper(this);
                     String date = getCurrentDateTime();
 
-                    long orderId = db.insertOrder(date, totalAmount);
+                    long orderId = db.insertOrder(username, date, totalAmount);
 
                     for (FoodItem item : shoppingCart) {
                         db.insertOrderItem(orderId, item, date);
@@ -100,6 +102,7 @@ public class MainActivity extends AppCompatActivity {
                             .setTitle("訂單完成")
                             .setMessage(
                                     "訂單編號：" + orderId +
+                                            "\n使用者：" + username +
                                             "\n日期：" + date +
                                             "\n\n總金額：" + totalAmount + " 元"
                             )

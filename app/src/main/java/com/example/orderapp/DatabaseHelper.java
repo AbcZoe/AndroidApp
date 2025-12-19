@@ -20,6 +20,8 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
     private static final String TABLE_Orders = "orders";
     private static final String TABLE_OrderItem = "orderitem";
 
+    private static final String TABLE_Users = "users";
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -34,8 +36,20 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
                 "category TEXT)";
         db.execSQL(createMenu);
 
+        String createUsers = "CREATE TABLE users (" +
+                "user_id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "username TEXT UNIQUE," +
+                "password TEXT)";
+        db.execSQL(createUsers);
+
+        ContentValues cv = new ContentValues();
+        cv.put("username", "staff");
+        cv.put("password", "123456"); // 可換成安全密碼
+        db.insert("users", null, cv);
+
         String createOrders = "CREATE TABLE orders (" +
                 "order_id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "username TEXT," +
                 "order_date TEXT," +
                 "total_price INTEGER)";
         db.execSQL(createOrders);
@@ -121,13 +135,12 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
         return foodList;
     }
 
-    public long insertOrder(String date, int totalPrice) {
+    public long insertOrder(String username, String date, int totalPrice) {
         SQLiteDatabase db = this.getWritableDatabase();
-
         ContentValues values = new ContentValues();
+        values.put("username", username);
         values.put("order_date", date);
         values.put("total_price", totalPrice);
-
         return db.insert(TABLE_Orders, null, values);
     }
 
@@ -145,5 +158,39 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
         db.insert(TABLE_OrderItem, null, values);
     }
 
+    public boolean checkUser(String username, String password) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT * FROM users WHERE username=? AND password=?",
+                new String[]{username, password}
+        );
+        boolean exists = cursor.moveToFirst();
+        cursor.close();
+        return exists;
+    }
+
+    public long addUser(String username, String password) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("username", username);
+        values.put("password", password);
+        return db.insert("users", null, values);
+    }
+
+    public boolean isUserExists(String username) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM users WHERE username = ?", new String[]{username});
+        boolean exists = cursor.getCount() > 0;
+        cursor.close();
+        return exists;
+    }
+
+    public void insertUser(String username, String password) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("username", username);
+        values.put("password", password);
+        db.insert("users", null, values);
+    }
 
 }
