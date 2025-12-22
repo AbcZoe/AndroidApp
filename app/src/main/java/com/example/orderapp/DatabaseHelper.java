@@ -44,7 +44,7 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
 
         ContentValues cv = new ContentValues();
         cv.put("username", "staff");
-        cv.put("password", "123456"); // 可換成安全密碼
+        cv.put("password", "123456");
         db.insert("users", null, cv);
 
         String createOrders = "CREATE TABLE orders (" +
@@ -80,7 +80,7 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
         cursor.moveToFirst();
         int count = cursor.getInt(0);
         cursor.close();
-        if (count > 0) return; // 已有資料就跳過
+        if (count > 0) return;
 
         try {
             InputStream is = context.getAssets().open("menu.csv");

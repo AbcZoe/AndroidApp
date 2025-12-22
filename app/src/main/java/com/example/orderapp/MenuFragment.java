@@ -15,6 +15,8 @@ import java.util.List;
 public class MenuFragment extends Fragment {
 
     private String category;
+    private List<FoodItem> foodList;
+    private MenuAdapter adapter;
     public MenuFragment() {
         super(R.layout.fragment_menu);
     }
@@ -48,13 +50,22 @@ public class MenuFragment extends Fragment {
 
         MainActivity activity = (MainActivity) getActivity();
         List<FoodItem> shoppingCart = activity.getShoppingCart();
-        List<FoodItem> foodList = dbHelper.getFoodItemsByCategory(getContext(), category);
-        MenuAdapter adapter = new MenuAdapter(foodList, shoppingCart);
+        foodList = dbHelper.getFoodItemsByCategory(getContext(), category);
+        adapter = new MenuAdapter(foodList, shoppingCart);
 
         recyclerView.setAdapter(adapter);
 
         return view;
 
     }
+
+    public void resetUI() {
+        for (FoodItem item : foodList) {
+            item.count = 0;
+            item.selected = false;
+        }
+        adapter.notifyDataSetChanged();
+    }
+
 }
 

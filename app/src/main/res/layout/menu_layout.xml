@@ -40,11 +40,13 @@
             android:layout_weight="2"
             android:text="-" />
 
-        <TextView
-            android:id="@+id/C5B1G0008_tv_count"
+        <EditText
+            android:id="@+id/C5B1G0008_et_count"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ems="10"
+            android:inputType="number"
             android:text="0"
             android:textAlignment="center" />
 

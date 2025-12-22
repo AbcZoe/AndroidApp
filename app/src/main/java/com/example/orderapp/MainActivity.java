@@ -3,6 +3,7 @@ package com.example.orderapp;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -17,6 +18,7 @@ public class MainActivity extends AppCompatActivity {
 
     private List<FoodItem> shoppingCart = new ArrayList<>();
     private String username;
+    private ViewPagerAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +32,8 @@ public class MainActivity extends AppCompatActivity {
 
         TabLayout tabLayout = findViewById(R.id.tabLayout);
         ViewPager2 viewPager = findViewById(R.id.viewPager);
-        viewPager.setAdapter(new ViewPagerAdapter(this));
+        adapter = new ViewPagerAdapter(this);
+        viewPager.setAdapter(adapter);
         viewPager.setOffscreenPageLimit(5);
 
         new TabLayoutMediator(tabLayout, viewPager,
@@ -98,6 +101,10 @@ public class MainActivity extends AppCompatActivity {
 
                     shoppingCart.clear();
 
+                    for (MenuFragment fragment : adapter.getFragments()) {
+                        fragment.resetUI();
+                    }
+
                     new androidx.appcompat.app.AlertDialog.Builder(this)
                             .setTitle("訂單完成")
                             .setMessage(
@@ -118,6 +125,13 @@ public class MainActivity extends AppCompatActivity {
         java.text.SimpleDateFormat sdf =
                 new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.getDefault());
         return sdf.format(new java.util.Date());
+    }
+
+    public void btn_logout(View view) {
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
 }

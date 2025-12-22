@@ -5,8 +5,8 @@ public class FoodItem {
     public String name;
     public int price;
     public int imageResId;
-    public int count;   // 點餐數量
-    public boolean selected; // 是否勾選
+    public int count;
+    public boolean selected;
 
     public FoodItem(int id,String name, int price, int imageResId) {
         this.food_id = id;
