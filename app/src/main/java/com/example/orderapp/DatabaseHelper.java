@@ -19,7 +19,6 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
     private static final String TABLE_MENU = "menu";
     private static final String TABLE_Orders = "orders";
     private static final String TABLE_OrderItem = "orderitem";
-
     private static final String TABLE_Users = "users";
 
     public DatabaseHelper(Context context) {
@@ -36,7 +35,7 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
                 "category TEXT)";
         db.execSQL(createMenu);
 
-        String createUsers = "CREATE TABLE users (" +
+        String createUsers = "CREATE TABLE " + TABLE_Users + " (" +
                 "user_id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "username TEXT UNIQUE," +
                 "password TEXT)";
@@ -167,14 +166,6 @@ public class DatabaseHelper  extends SQLiteOpenHelper {
         boolean exists = cursor.moveToFirst();
         cursor.close();
         return exists;
-    }
-
-    public long addUser(String username, String password) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("username", username);
-        values.put("password", password);
-        return db.insert("users", null, values);
     }
 
     public boolean isUserExists(String username) {
